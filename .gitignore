@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Cache OSRM sementara
+dataset/dataset_ready/_osrm_coord_cache*.csv
+
+# Folder percobaan lama (cukup simpan latest/ di repo agar ringan)
+ml-service/artifacts/percobaan_ke_*/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/

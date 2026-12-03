@@ -1,0 +1,11 @@
+no,kota,kecamatan,luas_tanah,luas_bangunan,harga_aktual_idr,harga_prediksi_idr,error_persen,status_kewajaran,waktu_respon_detik,shap_teratas
+1,Jakarta Pusat,Cempaka Putih,167,250,5800000000,4297579302,25.9,Overpriced (Di Atas Harga Pasar),0.647,Lokasi & Pasaran Kawasan (-3.0%)
+2,Jakarta Pusat,Menteng,780,487,50000000000,42496618933,15.01,Overpriced (Di Atas Harga Pasar),0.423,Lokasi & Pasaran Kawasan (+138.0%)
+3,Jakarta Utara,Pantai Indah Kapuk 2,150,255,5700000000,5882303977,3.2,Fair Price (Harga Wajar),0.424,Lokasi & Pasaran Kawasan (+33.0%)
+4,Jakarta Utara,Kelapa Gading,810,1000,33000000000,35855279246,8.65,Fair Price (Harga Wajar),0.428,Lokasi & Pasaran Kawasan (+16.3%)
+5,Jakarta Barat,Meruya,305,350,6800000000,6067857582,10.77,Overpriced (Di Atas Harga Pasar),0.404,Lokasi & Pasaran Kawasan (-21.9%)
+6,Jakarta Barat,Tanjung Duren Utara,55,100,1300000000,1488848172,14.53,Undervalued (Di Bawah Harga Pasar),0.442,Luas Tanah & Bangunan (+17.9%)
+7,Jakarta Selatan,Cilandak,880,300,10500000000,19504627951,85.76,Undervalued (Di Bawah Harga Pasar),0.427,Luas Tanah & Bangunan (-18.9%)
+8,Jakarta Selatan,Cipete,793,353,14500000000,17184900300,18.52,Undervalued (Di Bawah Harga Pasar),0.414,Luas Tanah & Bangunan (-24.8%)
+9,Jakarta Timur,Cipinang,32,53,925000000,879262840,4.94,Fair Price (Harga Wajar),0.417,Luas Tanah & Bangunan (+20.5%)
+10,Jakarta Timur,Cibubur,48,48,729000000,650505916,10.77,Overpriced (Di Atas Harga Pasar),0.392,Lokasi & Pasaran Kawasan (-33.6%)
