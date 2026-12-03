@@ -104,9 +104,21 @@ projectvaluasi/
   * **Konfigurasi:** Kembali ke fitur terbaik Percobaan ke-2 (`knn10`) dengan fungsi objektif **`reg:absoluteerror` (L1 Loss)** untuk mengoptimalkan MAE & persentase error secara langsung.
   * **Hasil Evaluasi:** $R^2$ (Skala Log) = **0,9299**, $R^2$ (Skala Rupiah) = **0,8842**, RMSE = **Rp 4,46 M**, **MAE = Rp 1,948 M (terendah)**, **MAPE = 22,35% (terendah)**, dan **Median Error (MdAPE) = 14,82% (tembus di bawah 15%!)**.
 
+### Tahap 7: Pembuatan Layanan RESTful API (`ml-service/main.py`)
+* **Proses:** Membungkus model terbaik (`artifacts/latest/best_xgb_pipeline.joblib`), referensi `spatial_knn_reference.csv`, `data_poi_jakarta.csv`, OSRM Table API, dan `TreeSHAP` ke dalam server **Python FastAPI** mandiri (*self-contained*).
+* **Fitur API:** Endpoint `GET /health`, `GET /locations`, dan `POST /predict` yang mengembalikan `harga_dasar_jakarta_idr` (*Base Value* $\phi_0$), `estimasi_harga_idr`, `rentang_wajar_idr`, `evaluasi_penawaran` (*Undervalued / Fair Price / Overpriced*), `penjelasan_shap_lokal` (dikelompokkan ke 20 faktor berbahasa manusia lengkap dengan nominal `+Rp` / `-Rp`), dan `fasilitas_terdekat`.
+* **Dokumentasi Serah Terima:** Tersimpan di `ml-service/README_UNTUK_WEB.md` dan telah di-*push* ke Private Repository GitHub (`Model-penilaian-harga-rumah-menggunakan-XGBoost`).
+
+### Tahap 8: Pengujian End-to-End API pada 50 Rumah *Unseen* (`test/test_api_50_rumah.py`)
+* **Proses:** Menguji 50 rumah acak (10 rumah per kota di 5 kota administratif DKI Jakarta) dari *hold-out test set* 20% secara *real-time* ke endpoint `POST /predict`.
+* **Hasil Pengujian (`test/hasil_uji_50_rumah.csv`):**
+  * Keberhasilan request: **50/50 (100%)**, rata-rata waktu respon **0,42 detik** (jauh di bawah target `< 3 detik`).
+  * Akurasi per kota: **Jakarta Pusat** (mean error `12,53%`, median `7,23%`), **Jakarta Timur** (mean `14,15%`, median `8,87%`), **Jakarta Selatan** (median `18,62%`), **Jakarta Utara** (median `25,88%`), **Jakarta Barat** (median `27,16%`).
+  * Distribusi error 50 sampel: **25 rumah (50%) error $\le 15\%$**, 8 rumah (16%) error $15-25\%$, 17 rumah (34%) error $> 25\%$. Rata-rata MAPE sampel ketarik ke `29,62%` (median `16,11%`) akibat 2 iklan anomali harga ekstrem (`Kebayoran Lama` Rp 390 Jt & `Kembangan` LT 348 Rp 2,54 M).
+
 ---
 
-## 3. Batasan dan Kekurangan dari Tahapan yang Sudah Dilakukan
+## 3. Batasan dan Kekurangan (Evaluasi Objektif untuk Bab 4 & 5)
 
 1. **Harga Rumah Berbasis Harga Penawaran (*Listing Price*):**  
    Data harga pada `data_rumah_clean.csv` berasal dari harga penawaran penjual di portal properti daring (bukan harga transaksi akta jual beli resmi/PPAT), sehingga masih berpotensi mengandung selisih negosiasi pasar.
@@ -118,16 +130,16 @@ projectvaluasi/
    * Pada kategori seperti `spbu` atau `rumah_sakit`, terdapat banyak lokasi berbeda dengan nama yang sama (misal: *Pertamina*, *Posyandu*), namun koordinatnya sudah dipastikan berbeda (`0` duplikat koordinat).
 4. **Data Satu Data Jakarta yang Tidak Digunakan:**  
    Beberapa file dari Satu Data Jakarta tidak dimasukkan ke `data_poi_jakarta.csv` karena tidak memiliki koordinat (*panjang/lebar sungai*, *SPBU*, *SPKLU*) atau menggunakan format koordinat UTM lama tahun 2014 (*tabel danau/waduk/situ*), namun kebutuhannya sudah digantikan oleh data OpenStreetMap yang lebih baru dan lengkap.
-5. **Cakupan Fitur yang Belum Dihitung:**  
-   Saat ini `data_rumah_clean.csv` baru memiliki fitur fisik bangunan dan koordinat rumah; jarak rute jalan raya sebenarnya menuju seluruh kategori POI (`OSRM`) belum diekstraksi.
+5. **Keterbatasan Fitur Kualitas Bangunan & Status Cluster (Evaluasi 50 Rumah):**  
+   Dataset tabular belum memuat variabel kondisi/umur bangunan (*bangunan baru vs tua/hitung tanah*), interior (*full furnished / kolam renang*), maupun status *cluster* perumahan elite vs perkampungan. Hal ini menyebabkan tingkat kesalahan masih cukup tinggi di wilayah dengan disparitas *cluster* tajam seperti **Jakarta Barat** (median error 27,16%) dan properti mewah di atas Rp 20 Miliar.
+6. **Capaian Target Evaluasi:**  
+   Target **$R^2 > 0,75$** berhasil dilampaui jauh (`0,8842` skala Rupiah / `0,9299` skala Log) dan **Median Error (`14,82%`)** berhasil di bawah 15%, namun **MAPE rata-rata (`22,35%`)** belum menembus `< 15%` karena sensitivitas rata-rata terhadap iklan anomali dan rumah mewah.
 
 ---
 
 ## 4. Langkah Selanjutnya (To-Do)
 
-1. **Langkah 3 — Ekstraksi Jarak Rute Jalan (OSRM):**  
-   Menghitung jarak rute jalan terpendek dari masing-masing 8.283 rumah ke tiap kategori fasilitas di `data_poi_jakarta.csv` menggunakan **OSRM** $\rightarrow$ menghasilkan dataset final siap latih (`dataset_final_osrm.csv`).
-2. **Langkah 4 — Pelatihan & Evaluasi Model (`XGBoost` + `GridSearchCV` + `TreeSHAP`):**  
-   Melatih model regresi, optimasi *hyperparameter*, mengevaluasi metrik ($R^2 > 0,75$, MAPE $< 15\%$), dan menyimpan model terlatih.
-3. **Langkah 5 — Pengembangan Aplikasi Web (`FastAPI` + `Laravel` + `MySQL` + `Tailwind` + `Leaflet.js`):**  
-   Membangun *AI Service* FastAPI, mengimpor POI ke MySQL, dan membangun antarmuka web interaktif.
+1. **Integrasi Aplikasi Web (Porsi Rekan Tim):**  
+   Menghubungkan antarmuka web (Laravel Blade + Tailwind CSS + Leaflet.js) ke endpoint `POST /predict` dan `GET /locations` milik `ml-service` sesuai panduan `ml-service/README_UNTUK_WEB.md`.
+2. **Penyusunan Laporan Capstone (Bab III, Bab IV, & Bab V):**  
+   Mendokumentasikan seluruh tahapan data, arsitektur pipeline XGBoost + OSRM + TreeSHAP, perbandingan Percobaan ke-1 s/d ke-5, hasil pengujian 50 rumah, serta analisis kritis keterbatasan model.
